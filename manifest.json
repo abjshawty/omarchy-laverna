@@ -40,7 +40,7 @@
       { "key": "subtitles", "type": "enum", "label": "Embed subtitles", "options": ["laverna", "off", "on"], "defaultValue": "laverna" },
       { "key": "subtitleLanguages", "type": "string", "label": "Subtitle languages", "defaultValue": "", "description": "Comma-separated, e.g. en,fr. Empty: Laverna's, or en." },
       { "key": "autoCaptions", "type": "enum", "label": "Include auto-generated captions", "options": ["laverna", "off", "on"], "defaultValue": "laverna" },
-      { "key": "cookiesFromBrowser", "type": "string", "label": "Cookies from browser", "defaultValue": "", "description": "firefox, chromium, brave, zen, … — often avoids YouTube's bot check. \"none\" turns it off. Empty: Laverna's." },
+      { "key": "cookiesFromBrowser", "type": "string", "label": "Cookies from browser", "defaultValue": "", "description": "firefox, chromium, brave, zen, librewolf, chrome:Profile 1, … — often avoids YouTube's bot check. \"none\" turns it off. Empty: Laverna's." },
       { "key": "rateLimit", "type": "string", "label": "Rate limit", "defaultValue": "", "description": "e.g. 2M or 500K. Empty: Laverna's, or none." },
       { "key": "ytdlpPath", "type": "path", "label": "yt-dlp binary", "defaultValue": "", "description": "Absolute path. Empty: yt-dlp from PATH." },
       { "key": "ffmpegPath", "type": "path", "label": "ffmpeg binary", "defaultValue": "", "description": "Absolute path. Empty: ffmpeg from PATH." },

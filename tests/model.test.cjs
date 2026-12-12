@@ -66,9 +66,24 @@ test("parseSettings reads a real Laverna file", () => {
 
 test("zenProfile prefers the Install default", () => {
   const ini = "[Profile0]\nPath=a.default\nIsRelative=1\nDefault=1\n\n[Profile1]\nPath=b.main\nIsRelative=1\n\n[Install123]\nDefault=b.main\n";
-  assert.deepEqual(plain(M.zenProfile(ini)), { path: "b.main", relative: true });
-  assert.deepEqual(plain(M.zenProfile("[Profile0]\nPath=x\nDefault=1\n")), { path: "x", relative: true });
-  assert.equal(M.zenProfile(""), null);
+  assert.deepEqual(plain(M.defaultProfile(ini)), { path: "b.main", relative: true });
+  assert.deepEqual(plain(M.defaultProfile("[Profile0]\nPath=x\nDefault=1\n")), { path: "x", relative: true });
+  assert.equal(M.defaultProfile(""), null);
+});
+
+test("browsers: forks map to firefox:<profile>, others pass through as written", () => {
+  const arg = (b) => M.cookieArg(M.mergeSettings("", { cookiesFromBrowser: b }, "/h").cookies, "/p");
+  assert.equal(arg("chrome+gnomekeyring:Profile 1"), "chrome+gnomekeyring:Profile 1");
+  assert.equal(arg("vivaldi:Default"), "vivaldi:Default");
+  assert.equal(arg("firefox::none"), "firefox::none");
+  for (const fork of ["zen", "Zen", "librewolf", "floorp", "waterfox"]) assert.equal(arg(fork), "firefox:/p");
+  assert.equal(arg("none"), "");
+  assert.equal(arg("-x"), "");
+  assert.equal(M.cookieArg("librewolf", ""), "");
+  assert.deepEqual(plain(M.forkRoots("zen", "/h", "/h/.config")), ["/h/.config/zen", "/h/.zen", "/h/.var/app/app.zen_browser.zen/.zen"]);
+  assert.equal(M.forkProfileDir("[Profile0]\nPath=abc.default\nIsRelative=1\n", "/h/.zen"), "/h/.zen/abc.default");
+  assert.equal(M.forkProfileDir("[Profile0]\nPath=/abs/p\nIsRelative=0\n", "/h/.zen"), "/abs/p");
+  assert.equal(M.forkOf("chromium"), "");
 });
 
 test("cookieArg maps zen to firefox:<dir>", () => {

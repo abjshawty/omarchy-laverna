@@ -72,7 +72,7 @@ Set with `omarchy bar set abjshawty.laverna <key> <value>`. An empty value, or `
 | `subtitles` | `on` / `off` | `off` |
 | `subtitleLanguages` | e.g. `en,fr` | `en` |
 | `autoCaptions` | `on` / `off` | `off` |
-| `cookiesFromBrowser` | `firefox`, `chromium`, `brave`, `zen`, … or `none` | none |
+| `cookiesFromBrowser` | `firefox`, `chromium`, `brave`, `zen`, `librewolf`, … or `none` | none |
 | `rateLimit` | e.g. `2M`, `500K` | none |
 | `ytdlpPath` / `ffmpegPath` | absolute paths | from `PATH` |
 | `notifications` | `true` / `false` | `true` |
@@ -80,7 +80,11 @@ Set with `omarchy bar set abjshawty.laverna <key> <value>`. An empty value, or `
 `omarchy-shell abjshawty.laverna effectiveSettings` prints the settings in effect after the merge.
 
 Cookies from your browser often get past YouTube's "Sign in to confirm you're not a bot".
-Zen isn't a browser yt-dlp knows, so `zen` is read as `firefox:<your Zen profile>`.
+yt-dlp knows brave, chrome, chromium, edge, firefox, opera, safari, vivaldi and whale, with
+an optional keyring and profile (`chrome+gnomekeyring:Profile 1`). Firefox forks it doesn't know
+by name (`zen`, `librewolf`, `floorp`, `waterfox`) are read as `firefox:<your default profile>`,
+native or Flatpak. Any other browser can be given as `firefox:<profile dir>` or
+`chromium:<profile dir>`, depending on which engine it's built on.
 
 Every download embeds metadata, the thumbnail and chapters. A quality above what a video offers
 falls back to its best. MP4 prefers H.264/AAC, which can cap quality; MKV takes any codec.

@@ -83,8 +83,10 @@ function parseSettings(text, home) {
   var langs = boundedString(subs.languages, 128)
   if (!/^[A-Za-z0-9_,.*+\-]+$/.test(langs) || langs.charAt(0) === "-") langs = "en"
 
-  var cookies = boundedString(raw.cookies_from_browser, 512)
-  if (cookies.charAt(0) === "-" || /\s/.test(cookies)) cookies = ""
+  // One argv entry, so spaces are fine ("chrome:Profile 1"); a leading "-"
+  // could still read as a flag.
+  var cookies = boundedString(raw.cookies_from_browser, 512).trim()
+  if (cookies.charAt(0) === "-") cookies = ""
 
   var rate = boundedString(raw.rate_limit, 32).trim()
   if (!/^\d+(\.\d+)?[KMG]?$/i.test(rate)) rate = ""
@@ -156,10 +158,10 @@ function mergeSettings(lavernaText, plugin, home) {
   return s
 }
 
-// Zen's default profile from its profiles.ini, as Laverna's browsers.rs picks
-// it: [Install…] Default= first, then a profile with Default=1, then the first.
-// Returns { path, relative } or null.
-function zenProfile(ini) {
+// The default profile from a Firefox-style profiles.ini, as Laverna's
+// browsers.rs picks it: [Install…] Default= first, then a profile with
+// Default=1, then the first. Returns { path, relative } or null.
+function defaultProfile(ini) {
   var installDefault = null
   var profiles = []
   var section = ""
@@ -196,11 +198,44 @@ function zenProfile(ini) {
   return profiles.length ? { path: profiles[0].path, relative: profiles[0].relative } : null
 }
 
-// The --cookies-from-browser value: Zen becomes firefox:<profile dir>, and
-// without a Zen profile the cookies are left out rather than failing.
-function cookieArg(browser, zenDir) {
+// Firefox forks yt-dlp doesn't know by name, and where each keeps its
+// profiles.ini (native, then Flatpak). Their cookies are read with
+// --cookies-from-browser firefox:<profile dir>.
+var FIREFOX_FORKS = {
+  zen: ["$CONFIG/zen", "~/.zen", "~/.var/app/app.zen_browser.zen/.zen"],
+  librewolf: ["$CONFIG/librewolf/librewolf", "~/.librewolf", "~/.var/app/io.gitlab.librewolf-community/.librewolf"],
+  floorp: ["$CONFIG/floorp", "~/.floorp", "~/.var/app/one.ablaze.floorp/.floorp"],
+  waterfox: ["$CONFIG/waterfox", "~/.waterfox", "~/.var/app/net.waterfox.waterfox/.waterfox"]
+}
+
+// The fork named by a cookies setting ("Zen" → "zen"), or "".
+function forkOf(browser) {
+  var name = String(browser || "").toLowerCase()
+  return FIREFOX_FORKS.hasOwnProperty(name) ? name : ""
+}
+
+// Folders that may hold the fork's profiles.ini, in the order to try them.
+function forkRoots(fork, home, configHome) {
+  var roots = FIREFOX_FORKS[fork] || []
+  return roots.map(function(r) {
+    return r.replace(/^\$CONFIG/, configHome).replace(/^~/, home)
+  })
+}
+
+// A profile dir from a fork's profiles.ini found in `root`, or "".
+function forkProfileDir(ini, root) {
+  var p = defaultProfile(ini)
+  if (!p) return ""
+  return p.relative ? root + "/" + p.path : p.path
+}
+
+// The --cookies-from-browser value. A Firefox fork becomes firefox:<profile
+// dir>; without a profile the cookies are left out rather than failing.
+// Anything else (firefox, chromium, "chrome+gnomekeyring:Profile 1", …) goes
+// to yt-dlp as written.
+function cookieArg(browser, forkDir) {
   if (!browser) return ""
-  if (browser.toLowerCase() === "zen") return zenDir ? "firefox:" + zenDir : ""
+  if (forkOf(browser)) return forkDir ? "firefox:" + forkDir : ""
   return browser
 }
 

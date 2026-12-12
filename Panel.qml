@@ -38,7 +38,6 @@ Panel {
 
   property string lavernaText: ""
   readonly property var dl: Model.mergeSettings(lavernaText, root.settings, home)
-  property string zenDir: ""
   property string preset: dl.preset
   property bool presetTouched: false
 
@@ -53,25 +52,20 @@ Panel {
 
   onDlChanged: if (!presetTouched) preset = dl.preset
 
-  // Zen isn't a browser yt-dlp knows: its cookies are read as firefox:<profile>.
-  FileView {
-    id: zenIni
-    path: root.configHome + "/zen/profiles.ini"
-    printErrors: false
-    onLoaded: root.zenFrom(text(), root.configHome + "/zen")
-    onLoadFailed: zenIniLegacy.reload()
-  }
-  FileView {
-    id: zenIniLegacy
-    path: root.home + "/.zen/profiles.ini"
-    printErrors: false
-    blockLoading: false
-    onLoaded: root.zenFrom(text(), root.home + "/.zen")
-  }
+  // Firefox forks (Zen, LibreWolf, Floorp, Waterfox) aren't browsers yt-dlp
+  // knows: their cookies are read as firefox:<profile>. Walk the fork's
+  // candidate folders until one has a profiles.ini.
+  readonly property string cookieFork: Model.forkOf(dl.cookies)
+  readonly property var forkRoots: Model.forkRoots(cookieFork, home, configHome)
+  property int forkRootIndex: 0
+  property string forkDir: ""
+  onForkRootsChanged: { forkDir = ""; forkRootIndex = 0 }
 
-  function zenFrom(ini, base) {
-    var p = Model.zenProfile(ini)
-    zenDir = p ? (p.relative ? base + "/" + p.path : p.path) : ""
+  FileView {
+    path: root.forkRootIndex < root.forkRoots.length ? root.forkRoots[root.forkRootIndex] + "/profiles.ini" : ""
+    printErrors: false
+    onLoaded: root.forkDir = Model.forkProfileDir(text(), root.forkRoots[root.forkRootIndex])
+    onLoadFailed: if (root.forkRootIndex < root.forkRoots.length) root.forkRootIndex++
   }
 
   readonly property var presetOptions: [
@@ -154,7 +148,7 @@ Panel {
       queue.setProperty(i, "status", "downloading")
       queue.setProperty(i, "error", "")
       revision++
-      var args = Model.downloadArgs(item.url, item.preset, dl, Model.cookieArg(dl.cookies, zenDir))
+      var args = Model.downloadArgs(item.url, item.preset, dl, Model.cookieArg(dl.cookies, forkDir))
       downloader.command = [dl.ytdlp].concat(args)
       downloader.running = true
       return
@@ -322,7 +316,7 @@ Panel {
     function add(urls: string): string { return String(root.addText(urls)) }
     function paste(): void { root.pasteClipboard() }
     // The settings in effect after merging, for checking a shell.json change.
-    function effectiveSettings(): string { return JSON.stringify({ widget: root.settings, effective: root.dl, preset: root.preset }) }
+    function effectiveSettings(): string { return JSON.stringify({ widget: root.settings, effective: root.dl, preset: root.preset, cookieArg: Model.cookieArg(root.dl.cookies, root.forkDir) }) }
     function status(): string {
       return root.busy ? "downloading " + root.pendingCount : root.pendingCount > 0 ? "queued " + root.pendingCount : "idle"
     }
