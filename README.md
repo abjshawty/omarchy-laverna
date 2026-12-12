@@ -13,6 +13,7 @@ installed, the widget falls back to Laverna's settings for anything you haven't 
 
 - Omarchy
 - `yt-dlp` and `ffmpeg` (`sudo pacman -S yt-dlp ffmpeg`)
+- `wl-paste`, `xdg-open` and `omarchy-notification-send`, which ship with Omarchy
 
 ## Install
 
@@ -21,6 +22,15 @@ omarchy plugin add https://github.com/abjshawty/omarchy-laverna.git --enable
 ```
 
 Update later with `omarchy plugin update abjshawty.laverna`.
+
+## Remove
+
+```sh
+omarchy plugin remove abjshawty.laverna
+```
+
+This takes the widget off the bar and deletes the plugin folder. Your downloads and the Laverna
+app's settings are left alone.
 
 ## Use
 
