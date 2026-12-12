@@ -7,6 +7,8 @@ other, with progress in the bar.
 It works on its own. If the [Laverna](https://github.com/abjshawty/laverna) desktop app is also
 installed, the widget falls back to Laverna's settings for anything you haven't set on the widget.
 
+![The Laverna panel open from the bar, with one finished download and one in progress](preview.png)
+
 ## Requirements
 
 - Omarchy
