@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "abjshawty.laverna",
+  "name": "Laverna",
+  "version": "1.1.0",
+  "author": "abjshawty",
+  "license": "MIT",
+  "description": "Download videos with yt-dlp from the bar: paste links, pick a quality, watch the queue.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Laverna",
+    "description": "Queue video downloads with yt-dlp. Works alone, or shares the Laverna app's settings.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "center",
+    "defaults": {
+      "readLavernaSettings": true,
+      "outputDir": "",
+      "filenameTemplate": "",
+      "quality": "laverna",
+      "container": "laverna",
+      "audioFormat": "laverna",
+      "subtitles": "laverna",
+      "subtitleLanguages": "",
+      "autoCaptions": "laverna",
+      "cookiesFromBrowser": "",
+      "rateLimit": "",
+      "ytdlpPath": "",
+      "ffmpegPath": "",
+      "notifications": true
+    },
+    "schema": [
+      { "key": "readLavernaSettings", "type": "boolean", "label": "Use the Laverna app's settings", "defaultValue": true, "description": "Settings left empty or on \"laverna\" come from ~/.config/laverna/settings.json when it exists, otherwise from the defaults." },
+      { "key": "outputDir", "type": "path", "label": "Download folder", "defaultValue": "", "description": "Empty: Laverna's folder, or ~/Videos." },
+      { "key": "filenameTemplate", "type": "string", "label": "File name template", "defaultValue": "", "description": "A yt-dlp output template. Empty: %(title)s [%(id)s].%(ext)s." },
+      { "key": "quality", "type": "enum", "label": "Default quality", "options": ["laverna", "best", "2160p", "1440p", "1080p", "720p", "480p", "audio"], "defaultValue": "laverna", "description": "Picked in the panel when it opens. Above what a video offers falls back to its best." },
+      { "key": "container", "type": "enum", "label": "Container", "options": ["laverna", "mkv", "mp4", "webm"], "defaultValue": "laverna", "description": "MKV keeps any codec; MP4 prefers H.264/AAC, which may cap quality." },
+      { "key": "audioFormat", "type": "enum", "label": "Audio-only format", "options": ["laverna", "original", "mp3", "m4a"], "defaultValue": "laverna" },
+      { "key": "subtitles", "type": "enum", "label": "Embed subtitles", "options": ["laverna", "off", "on"], "defaultValue": "laverna" },
+      { "key": "subtitleLanguages", "type": "string", "label": "Subtitle languages", "defaultValue": "", "description": "Comma-separated, e.g. en,fr. Empty: Laverna's, or en." },
+      { "key": "autoCaptions", "type": "enum", "label": "Include auto-generated captions", "options": ["laverna", "off", "on"], "defaultValue": "laverna" },
+      { "key": "cookiesFromBrowser", "type": "string", "label": "Cookies from browser", "defaultValue": "", "description": "firefox, chromium, brave, zen, … — often avoids YouTube's bot check. \"none\" turns it off. Empty: Laverna's." },
+      { "key": "rateLimit", "type": "string", "label": "Rate limit", "defaultValue": "", "description": "e.g. 2M or 500K. Empty: Laverna's, or none." },
+      { "key": "ytdlpPath", "type": "path", "label": "yt-dlp binary", "defaultValue": "", "description": "Absolute path. Empty: yt-dlp from PATH." },
+      { "key": "ffmpegPath", "type": "path", "label": "ffmpeg binary", "defaultValue": "", "description": "Absolute path. Empty: ffmpeg from PATH." },
+      { "key": "notifications", "type": "boolean", "label": "Notify when a download finishes or fails", "defaultValue": true }
+    ]
+  }
+}
