@@ -13,7 +13,7 @@
     "description": "Queue video downloads with yt-dlp. Works alone, or shares the Laverna app's settings.",
     "category": "Tools",
     "allowMultiple": false,
-    "defaultSection": "centerEnd",
+    "defaultSection": "tray",
     "defaults": {
       "readLavernaSettings": true,
       "outputDir": "",
