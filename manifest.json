@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "abjshawty.laverna",
   "name": "Laverna",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "abjshawty",
   "license": "MIT",
   "description": "Download videos with yt-dlp from the bar: paste links, pick a quality, watch the queue.",
